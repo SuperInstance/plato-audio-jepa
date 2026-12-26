@@ -1,10 +1,10 @@
 # plato-audio-jepa
 
-Audio / vibration JEPA for the **PLATO nervous system** — processes microphone input into structured 16-dimensional room state vectors.
+Audio helpers for the **PLATO nervous system**: spectrum, rhythm, deadband and the 16-dimensional room state vector. Despite the name, there is no JEPA or other learned model in this crate. You fill in the state; the JEPA step below is the plan, not the code.
 
 ## Signal Chain
 
-```
+```text
 Microphone → Audio Samples → AudioDeadband → Audio-1.5B JEPA → RoomAudioState → plato-nervous
 ```
 
@@ -12,7 +12,7 @@ This crate sits in the **perception layer** of the PLATO nervous system:
 
 1. **Sensor** — raw audio samples arrive from room microphones
 2. **Deadband** (`AudioDeadband`) — spectral diff filter: only process when frequency content changes significantly
-3. **Audio-1.5B JEPA** — extracts a `RoomAudioState` (16-dim vector covering volume, frequency, bands, temporal patterns)
+3. **Audio-1.5B JEPA** (not part of this crate) — would extract a `RoomAudioState` (16-dim vector covering volume, frequency, bands, temporal patterns)
 4. **Room State Vector** — the 16-dim state feeds into the downstream nervous system (`plato-nervous`)
 
 ## State Vector Layout (16-dim)
@@ -35,7 +35,7 @@ This crate sits in the **perception layer** of the PLATO nervous system:
 
 ## Key Functions
 
-- `compute_spectrum(samples) → Vec<f32>` — simple DFT (first 16 bins)
+- `compute_spectrum(samples) → Vec<f32>` — DFT grouped into 16 bands from 0 to half the sample rate
 - `compute_spectral_centroid(spectrum) → f32`
 - `compute_band_energy(spectrum, low, high) → f32`
 - `compute_onset_rate(volume_history) → f32` — detects sudden volume changes
@@ -48,6 +48,7 @@ This crate sits in the **perception layer** of the PLATO nervous system:
 use plato_audio_jepa::*;
 
 let mut deadband = AudioDeadband::new(0.05);
+let audio_samples = vec![0.0f32; 1024]; // from your microphone
 let spectrum = compute_spectrum(&audio_samples);
 
 if deadband.should_process(&spectrum) {
@@ -70,6 +71,16 @@ if deadband.should_process(&spectrum) {
 }
 ```
 
+## Install
+
+```sh
+cargo add plato-audio-jepa
+```
+
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Ecosystem
 
 plato-audio-jepa is part of the **PLATO Nervous System** — the acoustic perception layer.
@@ -77,7 +88,7 @@ plato-audio-jepa is part of the **PLATO Nervous System** — the acoustic percep
 **Where this sits:** Layer 0 (sensor input). Produces 16-dimensional audio state vectors that flow into [plato-nervous](https://github.com/SuperInstance/plato-nervous) for RoomStateVector fusion.
 
 **Signal chain:**
-```
+```text
 Camera → plato-vision-jepa (16-dim) ─┐
                                       ├→ plato-nervous (RoomStateVector) → distillation
 Microphone → plato-audio-jepa (16-dim)─┘
