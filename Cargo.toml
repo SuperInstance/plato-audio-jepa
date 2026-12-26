@@ -1,9 +1,10 @@
 [package]
 name = "plato-audio-jepa"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Audio JEPA for PLATO nervous system — room perception from microphones"
-license = "Apache-2.0"
+description = "Audio spectrum, rhythm and deadband helpers for the PLATO room state (no learned model)"
+license = "MIT"
+exclude = ["AGENT.md", "memory/", ".github/"]
 repository = "https://github.com/SuperInstance/plato-audio-jepa"
 
 [dependencies]
