@@ -6,9 +6,17 @@ fn test_compute_spectrum_dc_signal() {
     let samples = vec![1.0f32; 64];
     let spectrum = compute_spectrum(&samples);
     assert_eq!(spectrum.len(), 16);
-    assert!(spectrum[0] > 0.9, "DC bin should be dominant, got {}", spectrum[0]);
+    assert!(
+        spectrum[0] > 0.9,
+        "DC bin should be dominant, got {}",
+        spectrum[0]
+    );
     for k in 1..16 {
-        assert!(spectrum[k] < 0.01, "higher bins should be near 0, bin {k} = {}", spectrum[k]);
+        assert!(
+            spectrum[k] < 0.01,
+            "higher bins should be near 0, bin {k} = {}",
+            spectrum[k]
+        );
     }
 }
 
@@ -23,7 +31,10 @@ fn test_compute_spectrum_empty() {
 fn test_compute_spectral_centroid_single_bin() {
     let spectrum = vec![0.0, 1.0, 0.0, 0.0];
     let centroid = compute_spectral_centroid(&spectrum);
-    assert!((centroid - 1.0).abs() < 1e-6, "centroid should be 1.0, got {centroid}");
+    assert!(
+        (centroid - 1.0).abs() < 1e-6,
+        "centroid should be 1.0, got {centroid}"
+    );
 }
 
 #[test]
@@ -36,7 +47,10 @@ fn test_compute_spectral_centroid_flat() {
     let spectrum = vec![1.0; 8];
     let centroid = compute_spectral_centroid(&spectrum);
     let expected = (0.0 + 1.0 + 2.0 + 3.0 + 4.0 + 5.0 + 6.0 + 7.0) / 8.0;
-    assert!((centroid - expected).abs() < 1e-6, "expected {expected}, got {centroid}");
+    assert!(
+        (centroid - expected).abs() < 1e-6,
+        "expected {expected}, got {centroid}"
+    );
 }
 
 #[test]
@@ -44,7 +58,10 @@ fn test_compute_band_energy_basic() {
     let spectrum = vec![1.0, 2.0, 3.0, 4.0, 5.0];
     let energy = compute_band_energy(&spectrum, 1, 4);
     let expected = 4.0 + 9.0 + 16.0; // 2^2 + 3^2 + 4^2
-    assert!((energy - expected).abs() < 1e-6, "expected {expected}, got {energy}");
+    assert!(
+        (energy - expected).abs() < 1e-6,
+        "expected {expected}, got {energy}"
+    );
 }
 
 #[test]
@@ -73,7 +90,10 @@ fn test_compute_onset_rate_with_onsets() {
     let rate = compute_onset_rate(&history);
     // Three onsets out of 5 intervals
     let expected = 3.0 / 5.0;
-    assert!((rate - expected).abs() < 1e-6, "expected {expected}, got {rate}");
+    assert!(
+        (rate - expected).abs() < 1e-6,
+        "expected {expected}, got {rate}"
+    );
 }
 
 #[test]
@@ -145,7 +165,10 @@ fn test_audio_deadband_no_change() {
     let mut db = AudioDeadband::new(0.05);
     let s = vec![0.5; 16];
     assert!(db.should_process(&s));
-    assert!(!db.should_process(&s), "identical spectrum should not reprocess");
+    assert!(
+        !db.should_process(&s),
+        "identical spectrum should not reprocess"
+    );
 }
 
 #[test]
